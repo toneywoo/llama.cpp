@@ -1,0 +1,62 @@
+# llama.cpp 文档中文译本：索引与约定
+
+本目录（`docs-cn/`）是仓库文档（根 README 与 `docs/`）的中文翻译镜像，供中文读者快速上手与查阅。
+译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `65c49a2`（跟踪 ggml-org/llama.cpp，2026-12-12）。
+
+## 组织约定
+
+- **镜像树**：与 llama-swap 译本相同，镜像**仓库根**的文档树：
+  `README.md` ↔ `docs-cn/README.md`，`docs/<路径>` ↔ `docs-cn/docs/<路径>`
+  （llama.cpp 没有 `docs/README.md`，不存在撞名问题，但保持同一约定导航可预期）。
+- **原文不动**：`docs/` 与根 README 保持上游原样。译文只增不改原文，将来 `cn` 分支合并上游时冲突面最小
+  （上游永远不碰 `docs-cn/`）。
+- **每篇译文头部**带一行元信息：原文路径、基线 commit、翻译日期，便于上游前进后判断是否过期。
+  元信息行放在文件最顶（llama.cpp 文档无 YAML frontmatter）。
+- **互链规则**：文内链接若目标已有中文译本则指向译本（镜像树内的相对路径），否则指回原文英文版
+  （`../docs/<file>.md` 或按层级），锚点随译文标题改写。
+- **图片资源不镜像**：远程图片 URL 原样保留；本地资源引用加前缀指回仓库原路径。
+- **保留英文**：代码标识符、flag（`-ngl`、`--ctx-size`）、配置键、文件名、产品名
+  （llama.cpp、llama-server、llama-cli、ggml、Hugging Face、Docker、conda、
+  Homebrew、Nix）、格式名（GGUF、GBNF、LoRA、GGML）、后端名（CUDA、Vulkan、Metal、SYCL、
+  OpenVINO、CANN、ZenDNN）与 CLI 子命令（`llama cli`、`llama serve`）不译；
+  术语对照见 `glossary.md`，全书统一。
+
+## 收录范围
+
+llama.cpp 的 `docs/` 共 56 篇 / 约 605KB，多数与本地用户的 NVIDIA CUDA 知识域无关。
+**收录约 17 篇核心篇目**；其余跳过，理由如下：
+
+- **跳过——非 NVIDIA 后端与小众平台**：`backend/SYCL.md`、`backend/OPENVINO.md`、
+  `backend/CANN.md`、`backend/OPENCL.md`、`backend/ZenDNN.md`、`backend/AOCL.md`、
+  `backend/BLIS.md`、`backend/zDNN.md`、`backend/ET.md`、`backend/snapdragon/*`（4 篇）、
+  `backend/VirtGPU*`（3 篇）、`build-s390x.md`、`build-riscv64-spacemit.md`、`xcframework.md`
+- **跳过——开发者文档与元文档**：`development/*`（5 篇）、`release.md`、`autoparser.md`
+  （数据集自动解析工具）、`tts-norm-patterns.md`（TTS 音系模式，随 tts.md 一并跳过）
+- **跳过——模型专页**：`multimodal/MobileVLM.md` 及 minicpmv/minicpmo/granitevision/
+  glmedge/gemma3/llava 各小页（主文档 `multimodal.md` 收录）；`multimodal/tts.md`（31KB）
+  暂不收录，需要时后补
+
+## 批次与进度
+
+| 批次 | 范围 | 规模 | 状态 |
+| --- | --- | --- | --- |
+| 第一批（入口与小篇） | README、install、preset、moe-cache、models、completions、llguidance | 7 篇 / 约 25KB | **完成**（2026-12-13） |
+| 第二批（构建） | build、backend/CUDA-FEDORA、build-profiling | 3 篇 / 约 64KB | 未开始 |
+| 第三批（运行） | docker、multi-gpu、ops、android | 4 篇 / 约 46KB | 未开始 |
+| 第四批（特性） | speculative、function-calling、multimodal | 3 篇 / 约 53KB | 未开始 |
+
+## 翻译约定
+
+- 语气：技术文档直译为主，不添油加醋；原文的警告/提醒句式（`> [!TIP]`、`> [!NOTE]`、
+  `> [!IMPORTANT]`、`> [!WARNING]`、加粗的"必须/绝不"）保留强调语气，GitHub .alerts 语法原样保留。
+- 长句可拆分为中文短句，但不得增删技术事实。
+- 表格、代码块、命令行示例保留命令原文，仅译表头、说明文字与代码块内注释。
+- 统一入口的子命令风格（`llama cli`、`llama serve`）与各工具二进制名（`llama-cli`、
+  `llama-server`）都按原文保留，不互换。
+
+## 同步约定
+
+- 本地克隆为浅克隆（`--depth 1 --filter=blob:none --sparse`，只检出 `docs/**/*.md`、根 README 与 `docs-cn/`）。
+- llama.cpp 上游每日推送、文档流动快，同步用**移植法**：拉最新 main → 把 `docs-cn/` 整目录恢复到
+  新基线 → 对照上游 docs/ 改动重译受影响篇目、更新各篇头注基线。浅历史不做 merge（找不到公共祖先）。
+- 每次同步后按本表核对进度；收录范围有变时先改本文件再动译文。
