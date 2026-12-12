@@ -30,7 +30,7 @@ llama.cpp 的 `docs/` 共 56 篇 / 约 605KB，多数与本地用户的 NVIDIA C
   `backend/CANN.md`、`backend/OPENCL.md`、`backend/ZenDNN.md`、`backend/AOCL.md`、
   `backend/BLIS.md`、`backend/zDNN.md`、`backend/ET.md`、`backend/snapdragon/*`（4 篇）、
   `backend/VirtGPU*`（3 篇）、`build-s390x.md`、`build-riscv64-spacemit.md`、`xcframework.md`
-- **跳过——开发者文档与元文档**：`development/*`（5 篇）、`release.md`、`autoparser.md`
+- **跳过——开发者文档与元文档**：`development/*`（4 篇）、`release.md`、`autoparser.md`
   （数据集自动解析工具）、`tts-norm-patterns.md`（TTS 音系模式，随 tts.md 一并跳过）
 - **跳过——模型专页**：`multimodal/MobileVLM.md` 及 minicpmv/minicpmo/granitevision/
   glmedge/gemma3/llava 各小页（主文档 `multimodal.md` 收录）；`multimodal/tts.md`（31KB）
