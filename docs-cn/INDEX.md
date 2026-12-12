@@ -43,7 +43,7 @@ llama.cpp 的 `docs/` 共 56 篇 / 约 605KB，多数与本地用户的 NVIDIA C
 | 第一批（入口与小篇） | README、install、preset、moe-cache、models、completions、llguidance | 7 篇 / 约 25KB | **完成**（2026-12-13） |
 | 第二批（构建） | build、backend/CUDA-FEDORA、build-profiling | 3 篇 / 约 64KB | **完成**（2026-12-13） |
 | 第三批（运行） | docker、multi-gpu、ops、android | 4 篇 / 约 46KB | **完成**（2026-12-13） |
-| 第四批（特性） | speculative、function-calling、multimodal | 3 篇 / 约 53KB | 未开始 |
+| 第四批（特性） | speculative、function-calling、multimodal | 3 篇 / 约 53KB | **完成**（2026-12-13） |
 
 ## 翻译约定
 

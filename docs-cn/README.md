@@ -38,9 +38,9 @@ irm https://llama.app/install.ps1 | iex
 ```
 
 - 访问 https://llama.app 并按说明操作
-- 用 Docker 运行——见我们的 [Docker 文档](../docs/docker.md)
+- 用 Docker 运行——见我们的 [Docker 文档](docs/docker.md)
 - 从 [releases 页](https://github.com/ggml-org/llama.cpp/releases)下载预构建的二进制
-- 克隆本仓库从源码构建——看我们的[构建指南](../docs/build.md)
+- 克隆本仓库从源码构建——看我们的[构建指南](docs/build.md)
 
 装好之后：
 
@@ -77,15 +77,15 @@ llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF
 
 #### 开发
 
-- [如何构建](../docs/build.md)
-- [在 Docker 上运行](../docs/docker.md)
-- [在 Android 上构建](../docs/android.md)
-- [多 GPU 使用](../docs/multi-gpu.md)
+- [如何构建](docs/build.md)
+- [在 Docker 上运行](docs/docker.md)
+- [在 Android 上构建](docs/android.md)
+- [多 GPU 使用](docs/multi-gpu.md)
 - [性能故障排查](../docs/development/token_generation_performance_tips.md)
 - [GGML 技巧与诀窍](https://github.com/ggml-org/llama.cpp/wiki/GGML-Tips-&-Tricks)
 - [XCFramework](../docs/xcframework.md)
-- [Completions](../docs/completions.md)
-- [模型](../docs/models.md)
+- [Completions](docs/completions.md)
+- [模型](docs/models.md)
 - [发布流程](../docs/release.md)
 
 ## 贡献

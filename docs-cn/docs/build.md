@@ -873,7 +873,7 @@ ninja
 
 ## Android
 
-要阅读如何在 Android 上构建的文档，[点这里](../../docs/android.md)
+要阅读如何在 Android 上构建的文档，[点这里](./android.md)
 
 ## WebGPU
 
