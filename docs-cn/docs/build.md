@@ -1,4 +1,4 @@
-> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `65c49a2`｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `d9494f9`（2026-12-14 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 本地构建 llama.cpp
 
@@ -473,6 +473,10 @@ cmake --build build --config Release
 
 ## Vulkan
 
+Vulkan 后端需要 Vulkan C 与 C++ 头文件以及 loader 开发库。它用 CMake 3.22.1 或更新版本与 Python 3 从源码构建 Shaderc。要在本地构建 Shaderc，检出 v2026.4 或更新的版本，在该检出目录里运行 `python3 utils/git-sync-deps`，并在配置 llama.cpp 时传入 `-DGGML_VULKAN_SHADERC_SOURCE_DIR=/path/to/shaderc`。
+
+Shaderc、glslang 与 SPIRV-Tools 被链接进 Vulkan 后端。如果你把本后端的静态构建链接进一个同时链接了自己那份 glslang 或 SPIRV-Tools 静态副本的应用，请传入 `-DGGML_VULKAN_SHADERC_SHARED=ON`。这会把 Shaderc 构建成一个单独的 `ggml-vulkan-shaderc` 共享库，只导出后端用到的那一个函数，符号不会冲突。把这个库随你的应用一起发布。
+
 ### 给 Windows 用户：
 **w64devkit**
 
@@ -480,25 +484,10 @@ cmake --build build --config Release
 
 下载并用默认设置安装 [`Vulkan SDK`](https://vulkan.lunarg.com/sdk/home#windows)。
 
-启动 `w64devkit.exe` 并运行以下命令来拷贝 Vulkan 依赖：
+安装 SDK 之后再启动 `w64devkit.exe`，CMake 便通过 `VULKAN_SDK` 找到它。在 `llama.cpp` 目录里运行：
 ```sh
-SDK_VERSION=1.3.283.0
-cp /VulkanSDK/$SDK_VERSION/Bin/glslc.exe $W64DEVKIT_HOME/bin/
-cp /VulkanSDK/$SDK_VERSION/Lib/vulkan-1.lib $W64DEVKIT_HOME/lib/
-cp -r /VulkanSDK/$SDK_VERSION/Include/* $W64DEVKIT_HOME/include/
-cat > $W64DEVKIT_HOME/lib/pkgconfig/vulkan.pc <<EOF
-Name: Vulkan-Loader
-Description: Vulkan Loader
-Version: $SDK_VERSION
-Libs: -lvulkan-1
-EOF
-
-```
-
-切进 `llama.cpp` 目录并用 CMake 构建。
-```sh
-cmake -B build -DGGML_VULKAN=ON
-cmake --build build --config Release
+cmake -B build -G "MinGW Makefiles" -DGGML_VULKAN=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
 **Git Bash MINGW64**
@@ -531,12 +520,12 @@ build/bin/Release/llama-cli -m "[PATH TO MODEL]" -ngl 100 -c 16384 -t 10 -n -2
 pacman -S git \
     mingw-w64-ucrt-x86_64-gcc \
     mingw-w64-ucrt-x86_64-cmake \
-    mingw-w64-ucrt-x86_64-vulkan-devel \
-    mingw-w64-ucrt-x86_64-shaderc \
-    mingw-w64-ucrt-x86_64-spirv-headers
+    mingw-w64-ucrt-x86_64-vulkan-headers \
+    mingw-w64-ucrt-x86_64-vulkan-loader \
+    mingw-w64-ucrt-x86_64-python
 ```
 
-切进 `llama.cpp` 目录并用 CMake 构建。
+从 `llama.cpp` 目录构建。如果你的 MinGW 头文件默认是 Windows 8 或更早，为 CLI 加上 `-DCMAKE_CXX_FLAGS=-D_WIN32_WINNT=0x0A00`。
 ```sh
 cmake -B build -DGGML_VULKAN=ON
 cmake --build build --config Release
@@ -544,7 +533,7 @@ cmake --build build --config Release
 
 ### 给 Docker 用户：
 
-你不需要安装 Vulkan SDK。它会装在容器里。
+Dockerfile 会在容器内安装 Vulkan 开发包。
 
 ```sh
 # 构建镜像
@@ -556,33 +545,16 @@ docker run -it --rm -v "$(pwd):/app:Z" --device /dev/dri/renderD128:/dev/dri/ren
 
 ### 给 Linux 用户：
 
-#### 用 LunarG Vulkan SDK
-
-首先，按官方 LunarG 说明在 [Getting Started with the Linux Tarball Vulkan SDK](https://vulkan.lunarg.com/doc/sdk/latest/linux/getting_started.html) 指南里安装与设置 Vulkan SDK。
-
-> [!IMPORTANT]
-> 完成第一步后，确保你在当前终端会话里对 Vulkan SDK 内的 `setup_env.sh` 文件用了 `source` 命令。否则构建不会工作。另外，如果你关掉了终端，打算再构建就必须重做这一步。不过有办法让它持久化。相关信息见第一步里链接的 Vulkan SDK 指南。
-
-#### 用系统包
-
-在 Debian / Ubuntu 上，你可以用以下命令安装所需依赖：
+在 Debian 或 Ubuntu 上，安装 Vulkan 开发包与 Python：
 ```sh
-sudo apt-get install libvulkan-dev glslc spirv-headers
+sudo apt-get install libvulkan-dev python3
 ```
 
-SPIRV-Headers（`spirv/unified1/spirv.hpp`）是 Vulkan 后端所需的，而且**并不**总是随 Vulkan loader 开发包一起拉进来。其他发行版用诸如 `spirv-headers`（Ubuntu / Debian / Arch）或 `spirv-headers-devel`（Fedora / openSUSE）的名字。在 Windows 上，LunarG Vulkan SDK 的 `Include` 目录已经包含这些头文件。
+也可以用 [LunarG Vulkan SDK](https://vulkan.lunarg.com/doc/sdk/latest/linux/getting_started.html)。在你构建所用的 shell 里 source 它的 `setup-env.sh`。
 
-#### 通用步骤
-
-其次，确认你已按顺序走完所有 SDK 安装/设置步骤后，用这条命令在继续之前确认：
-```bash
-vulkaninfo
-```
-
-然后，假设你已经 `cd` 进了 llama.cpp 文件夹、且 `vulkaninfo` 运行没有错误，你就可以用下面的 CMake 命令继续构建 llama.cpp：
-```bash
-cmake -B build -DGGML_VULKAN=1
-cmake --build build --config Release
+```sh
+cmake -B build -DGGML_VULKAN=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
 最后，构建完成后，你应该能做出这样的事：

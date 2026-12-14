@@ -1,7 +1,7 @@
 # llama.cpp 文档中文译本：索引与约定
 
 本目录（`docs-cn/`）是仓库文档（根 README 与 `docs/`）的中文翻译镜像，供中文读者快速上手与查阅。
-译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `65c49a2`（跟踪 ggml-org/llama.cpp，2026-12-12）。
+译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `d9494f9`（跟踪 ggml-org/llama.cpp，2026-12-14 同步；本次仅 build.md 的 Vulkan/Windows 构建说明变动，已重译）。
 
 ## 组织约定
 
@@ -58,5 +58,5 @@ llama.cpp 的 `docs/` 共 56 篇 / 约 605KB，多数与本地用户的 NVIDIA C
 
 - 本地克隆为浅克隆（`--depth 1 --filter=blob:none --sparse`，只检出 `docs/**/*.md`、根 README 与 `docs-cn/`）。
 - llama.cpp 上游每日推送、文档流动快，同步用**移植法**：拉最新 main → 把 `docs-cn/` 整目录恢复到
-  新基线 → 对照上游 docs/ 改动重译受影响篇目、更新各篇头注基线。浅历史不做 merge（找不到公共祖先）。
+  新基线 → 对照上游 docs/ 改动重译受影响篇目、更新各篇头注基线。浅历史先加深（如 `git fetch --depth 80`）即可正常 merge，找不到公共祖先时才退回纯移植。
 - 每次同步后按本表核对进度；收录范围有变时先改本文件再动译文。
