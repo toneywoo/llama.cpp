@@ -1,8 +1,10 @@
-> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `65c49a2`｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `0980447e5`（2026-12-14 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # MoE 缓存
 
 当 MoE 层的专家留在主存里（`-cmoe`、`-ncmoe`、`-ot`）时，MoE 缓存把最常用的那些留在设备内存里，供小批次（decode、投机解码）使用。大批次仍然上传它们用到的专家。
+
+专家也可以位于并非主存的 CPU 缓冲里，例如应用的一种缓冲类型，按需从文件读取它们。缓存用 `ggml_backend_tensor_get` 读取它们。调度器不能读它们，所以每个 ubatch 都必须经过缓存：`-ub` 与 `-np` 至多 32、每组层有一个带 `min(n_ubatch*n_expert_used, n_expert)` 个槽的缓存（见缓存的日志）、且缓存大小大于 0。否则上下文创建失败。CPU 不计算未命中的份额。CPU 额外缓冲类型（重打包权重）不能读回，所以它们的层不被缓存。
 
 | 参数 | |
 |---|---|

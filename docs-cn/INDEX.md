@@ -1,7 +1,7 @@
 # llama.cpp 文档中文译本：索引与约定
 
 本目录（`docs-cn/`）是仓库文档（根 README 与 `docs/`）的中文翻译镜像，供中文读者快速上手与查阅。
-译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `d9494f9`（跟踪 ggml-org/llama.cpp，2026-12-14 同步；本次仅 build.md 的 Vulkan/Windows 构建说明变动，已重译）。
+译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `0980447e5`（跟踪 ggml-org/llama.cpp，2026-12-14 两次同步：先至 `d9494f9`，仅 build.md 的 Vulkan/Windows 构建说明变动，已重译；再至 `0980447e5`，20 个提交，文档改动仅 moe-cache.md——新增"专家可在非主存的 CPU 缓冲"一段，已重译。multimodal/tts.md 新增 Reverb-TTS 一节，该篇在跳过清单、暂不收录）。
 
 ## 组织约定
 
