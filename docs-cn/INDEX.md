@@ -1,7 +1,7 @@
 # llama.cpp 文档中文译本：索引与约定
 
 本目录（`docs-cn/`）是仓库文档（根 README 与 `docs/`）的中文翻译镜像，供中文读者快速上手与查阅。
-译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `b3f8560`（跟踪 ggml-org/llama.cpp，2026-12-16 第五次同步，18 个提交，文档变动仅 backend/SYCL.md，属跳过清单（非 NVIDIA 后端），零重译、头注基线保留原值；tools/server/README.md 不在镜像范围。2026-12-16 第四次同步，23 个提交，文档改动仅 ops.md——算子支持矩阵 MUL_MAT_ID 行第 12 列 ✅→🟡，已重译；ops/Vulkan.csv 等属数据文件不入镜像。2026-12-15 第三次同步，43 个提交，文档改动仅 ops.md——算子支持矩阵 HRX 列等 15 行刷新，已重译；ops/HRX.csv 与 ops/SYCL.csv 属数据文件不入镜像。2026-12-14 两次同步：先至 `d9494f9`，仅 build.md 的 Vulkan/Windows 构建说明变动，已重译；再至 `0980447e5`，20 个提交，文档改动仅 moe-cache.md——新增"专家可在非主存的 CPU 缓冲"一段，已重译。multimodal/tts.md 新增 Reverb-TTS 一节，该篇在跳过清单、暂不收录）。
+译文基线：fork `toneywoo/llama.cpp` 分支 `cn`，上游基线 commit `77aef257b`（跟踪 ggml-org/llama.cpp，2026-12-17 第六次同步，59 个提交，文档改动两篇已重译：moe-cache.md——图内查找段新增带 CPU 份额的行为（设备从图内把留给 CPU 的 miss 交给主存、CPU 与设备并行计算、要求被缓存的层在一个设备上且线程至少留 2 个 CPU、其他程序用满 CPU 时显著更慢）；ops.md——算子支持矩阵 RWKV_WKV7 行第 14 列 ❌→✅。OPENCL.md 不在镜像范围（backend 只译 CUDA-FEDORA.md），SYCL.md 属跳过清单，ops/WebGPU.csv 属数据文件不入镜像。2026-12-16 第五次同步，18 个提交，文档变动仅 backend/SYCL.md，属跳过清单（非 NVIDIA 后端），零重译、头注基线保留原值；tools/server/README.md 不在镜像范围。2026-12-16 第四次同步，23 个提交，文档改动仅 ops.md——算子支持矩阵 MUL_MAT_ID 行第 12 列 ✅→🟡，已重译；ops/Vulkan.csv 等属数据文件不入镜像。2026-12-15 第三次同步，43 个提交，文档改动仅 ops.md——算子支持矩阵 HRX 列等 15 行刷新，已重译；ops/HRX.csv 与 ops/SYCL.csv 属数据文件不入镜像。2026-12-14 两次同步：先至 `d9494f9`，仅 build.md 的 Vulkan/Windows 构建说明变动，已重译；再至 `0980447e5`，20 个提交，文档改动仅 moe-cache.md——新增"专家可在非主存的 CPU 缓冲"一段，已重译。multimodal/tts.md 新增 Reverb-TTS 一节，该篇在跳过清单、暂不收录）。
 
 ## 组织约定
 

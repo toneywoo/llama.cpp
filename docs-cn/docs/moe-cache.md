@@ -1,4 +1,4 @@
-> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `0980447e5`（2026-12-14 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `77aef257b`（2026-12-17 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # MoE 缓存
 
@@ -11,7 +11,7 @@
 | `--moe-cache-mib N` | 缓存大小（MiB），像层一样在各 GPU 之间分摊（默认：0，禁用） |
 | `--moe-cache-cpu-share F` | 缓存满后，未命中的部分改由 CPU 从主存专家计算、而不是上传的份额（默认：0） |
 
-在 CUDA 后端、且主存专家加载进锁页内存时（`-lm none`、`-lm mlock`、`-lm dio`），至多 8 个 token 的批次在图内查缓存、在设备上复制缺失的专家，不必每层回主存跑一趟。这在不带 CPU 份额时生效，且对 mmap 的专家不生效——即使它们就地锁页也不行；`LLAMA_MOE_CACHE_IN_GRAPH=0` 把它关掉。
+在 CUDA 后端、且主存专家加载进锁页内存时（`-lm none`、`-lm mlock`、`-lm dio`），至多 8 个 token 的批次在图内查缓存、在设备上复制缺失的专家，不必每层回主存跑一趟。带 CPU 份额时，设备挑出留给 CPU 的 miss，并从图内把它们交给主存；CPU 计算这些，同时设备计算其他专家。这要求所有被缓存的层在一个设备上，且线程（`-t`、`-tb`）至少留出 2 个 CPU。当其他程序用满全部 CPU 时，这比在主存上查找慢得多。这对 mmap 的专家不生效——即使它们就地锁页也不行；`LLAMA_MOE_CACHE_IN_GRAPH=0` 把它关掉。
 
 缓存命中在设备上运行。带 `--moe-cache-cpu-share F` 时，CPU 计算未命中中份额 `F` 的部分，同时设备计算命中并把其余未命中上传进缓存。当 CPU 读主存专家比设备上传还快时这更快，比如快 RAM、PCIe 4 链路，或不在锁页内存里的专家。主存专家用 `-lm none`、`-lm mlock` 与 `-lm dio` 锁页，除非带 `--no-host`。用默认的 `-lm auto` 时它们是 mmap 的，且 CUDA 在 Windows 上时缓存把要缓存的专家就地锁页、不做第二份拷贝，上限是 RAM 的一半减去 4 GiB（在所用的 GPU 之间分摊）。`-lm mmap`、`--no-host` 或 `GGML_CUDA_REGISTER_HOST=0` 让它们保持可换页。设备以链路的全速上传锁页专家，所以那时 CPU 份额往往帮不上忙。缓存填满之前每个未命中都被上传，所以缓存填充得与没有 CPU 份额时一样快。最佳份额取决于机器、模型与缓存大小。
 
