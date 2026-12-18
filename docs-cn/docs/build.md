@@ -1,4 +1,4 @@
-> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `d9494f9`（2026-12-14 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `611fd6b`（2026-12-18 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 本地构建 llama.cpp
 
@@ -439,28 +439,18 @@ MUSA_VISIBLE_DEVICES="-0" ./build/bin/llama-server --model /srv/models/llama.ggu
 
 这经 HRX 运行时在 AMD RDNA3、RDNA3.5 与 RDNA4 GPU（gfx1100、gfx1101、gfx1102、gfx1103、gfx1150、gfx1151、gfx1152、gfx1200、gfx1201）上提供 GPU 加速。这个后端是实验性的。内核用 Loom 写成、在首次使用时为 GPU 编译，所以不需要 ROCm。
 
-从 [hrx-system release](https://github.com/ROCm/hrx-system/releases/tag/v0.2.0) 源码构建并安装 HRX SDK v0.2.0：
+这个后端静态链接 HRX 运行时与 Loom 编译器。运行时不需要 `libhrx.so`、`libloomc.so`，也不需要已安装的 HRX SDK。
+
+构建需要 CMake 3.26 或更新、Python 3 与 C++20 编译器。CMake 用 `FetchContent` 下载 [HRX v0.2.0](https://github.com/ROCm/hrx-system/releases/tag/v0.2.0)，并校验压缩包的 SHA-256 校验和。
 
 ```bash
-curl -L https://github.com/ROCm/hrx-system/archive/refs/tags/v0.2.0.tar.gz | tar xz
-cd hrx-system-0.2.0
-python3 dev.py cmake setup
-source .venv/bin/activate
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=OFF -DIREE_ENABLE_WERROR_FLAG=OFF \
-      -DLIBHRX_BUILD=ON -DLIBHRX_BUILD_HIP_BINDING=OFF -DLIBHRX_BUILD_PASSTHROUGH=OFF -DLIBHRX_BUILD_CTS=OFF
-cmake --build build --target hrx hrx-info loomc_shared loom-link
-cmake --install build --prefix /path/to/hrx-sdk --component HrxPublicDist
-cmake --install build --prefix /path/to/hrx-sdk --component IREETool-loom-link
+cmake -B build -DGGML_HRX=ON
+cmake --build build --config Release -j4
 ```
 
-HRX 构建用 `loom-link` 把 Loom 内核转成 `.loomb` 文件。它在 SDK 的 `bin` 目录里找 `loom-link`。设 `GGML_HRX_LOOM_LINK` 可以用别的路径。
+要用 HRX 的本地副本，传 `-DGGML_HRX_SOURCE_DIR=/path/to/hrx-system`，或设 `GGML_HRX_SOURCE_DIR` 环境变量。要用 HRX 锁定的开发工具，先在该目录里运行 `python3 dev.py cmake setup` 与 `source .venv/bin/activate`，再配置 llama.cpp。创建虚拟环境需要 Python 3.12。
 
-然后构建 llama.cpp：
-
-```bash
-cmake -B build -DGGML_HRX=ON -DCMAKE_PREFIX_PATH=/path/to/hrx-sdk
-cmake --build build --config Release
-```
+构建从同一份源码编译 `loom-link`，并用它把 Loom 内核嵌入为 `.loomb` 数据。
 
 设备命名为 `HRX0`、`HRX1`……。用 `--list-devices` 显示它们，用 `--device HRX0` 选一个。
 
