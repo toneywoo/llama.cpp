@@ -1,4 +1,4 @@
-> 译自 [docs/ops.md](../../docs/ops.md)｜基线 commit `611fd6b`（2026-12-18 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/ops.md](../../docs/ops.md)｜基线 commit `77ea610b2`（2026-12-18 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # GGML 算子
 
