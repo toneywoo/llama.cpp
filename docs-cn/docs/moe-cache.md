@@ -1,4 +1,4 @@
-> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `77ea610b2`（2026-12-18 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `f35cbcac`（2026-12-21 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # MoE 缓存
 
@@ -67,3 +67,12 @@ python3 scripts/moe-cache-tune.py -- build/bin/llama-server -m model.gguf -cmoe 
 - **服务器命令：**保留你自己的参数（`-t`、`-c`、专家布置、加载模式）；速度与空闲设备内存取决于它们。
 - **`--max-mib N`：**调一个比设备上装得下的更小的缓存。命令不变时，`--out` 里的运行被复用，所以试另一个值是瞬时的。
 - **`--markdown`：**打印 Markdown 表格，供粘贴进 PR。
+
+## 环境变量
+
+| 变量 | 默认 | 作用 |
+|---|---|---|
+| `LLAMA_MOE_CACHE_WARMUP` | 开 | `0`：上下文创建时不用整层从头到尾填缓存 |
+| `LLAMA_MOE_CACHE_IN_GRAPH` | 开，在其适用处（见上） | `0`：对全部 ubatch 都在宿主上查缓存 |
+| `LLAMA_MOE_CACHE_DIRECT_IO` | 按模型大小，见[比 RAM 还大的模型](#比-ram-还大的模型) | `0`：总是经 mmap 读取；`1`：对未锁页专家总是用直接 I/O |
+| `LLAMA_MOE_CACHE_TRACE` | 未设置 | `<file>`：写出 `scripts/moe-cache-tune.py` 重放的路由跟踪；关掉图内查找 |
