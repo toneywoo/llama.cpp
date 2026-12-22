@@ -1,4 +1,4 @@
-> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `f35cbcac`（2026-12-21 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `de66854b3`（2026-12-22 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # MoE 缓存
 
@@ -46,7 +46,7 @@ build/bin/llama-server -m model.gguf --moe-cache-fit
 | 参数 | 选择 |
 |---|---|
 | 主存里的专家 | 模型连同 `--fit-target` 的余量能放进设备空闲内存时：不放主存（none）、也不建缓存；否则全部放主存（同 `-cmoe`） |
-| `--ubatch-size`、`--batch-size` | 提示词每个 ubatch 上传一次它用到的专家，所以 ubatch 越大越快，但它的计算缓冲会占掉本该给缓存的内存。在缓存把专家放进计算缓冲、且只跑小 ubatch 的设备上（CUDA 与 HIP，至多 31 条序列），这部分内存生成期间不会丢：取 8192、4096、2048、1024 中、其更大的计算缓冲至多占掉留给缓存的内存一半的那个最大值，并把 `--batch-size` 抬到它。给定的 `--batch-size` 保留，并限制 ubatch。其他设备上：计算缓冲至多占四分之一时用 `--batch-size`（至多 2048）；否则按同一判据定 1024。给定 `--moe-cache-mib` 时：取这些值中、在每个设备上连同该缓存都仍能留下 `--fit-target` 余量的最大值 |
+| `--ubatch-size`、`--batch-size` | 提示词每个 ubatch 上传一次它用到的专家，所以 ubatch 越大越快，但它的计算缓冲会占掉本该给缓存的内存。在缓存把专家放进计算缓冲、且只跑小 ubatch 的设备上（CUDA 与 HIP，至多 31 条序列），这部分内存生成期间不会丢：取 8192、4096、2048、1024 中、其更大的计算缓冲至多占掉留给缓存的内存一半的那个最大值，并把 `--batch-size` 抬到它。给定的 `--batch-size` 保留，并限制 ubatch。其他设备上：计算缓冲至多占四分之一时用 `--batch-size`（至多 2048）；否则按同一判据定 1024。给定 `--moe-cache-mib` 时：取这些值中、在每个设备上连同该缓存都仍能留下 `--fit-target` 余量的最大值。draft 或 MTP 上下文的 ubatch 不会随它增长，除非给了 `--spec-draft-n-ubatch`：那个上下文没有 MoE 缓存，不按 ubatch 上传专家，它更大的计算缓冲会占掉主上下文缓存的内存 |
 | `--load-mode` | CUDA 后端、且主存权重再加 4 GiB 放得进可用 RAM 时选 `none`：主存专家进锁页内存，图内查找需要它。RAM 无法在锁页拷贝之外再把文件放进页缓存时选 `dio`。按需读的张量（`--lazy-mode`）不加载、不计入 |
 | `--moe-cache-cpu-share` | 不挑，除非你给否则保持 0：CPU 帮不帮得上 miss 取决于机器。生成期间缓存装得下主存专家不到一半时（连同它用到的计算缓冲），日志会点名下面的脚本来测它。核显上不测，主存专家放不进可用 RAM 时也不测 |
 | `--threads`、`--threads-batch` | 若高于 CPU 核数减 2、且给了 `--moe-cache-cpu-share` 并能在图内运行，就降到 CPU 核数减 2 |

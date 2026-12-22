@@ -1,4 +1,4 @@
-> 译自 [docs/preset.md](../../docs/preset.md)｜基线 commit `65c49a2`｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/preset.md](../../docs/preset.md)｜基线 commit `de66854b3`（2026-12-22 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # llama.cpp INI 预设
 
@@ -101,8 +101,10 @@ llama-server -hf user/repo:gpt-oss-120b-hf
 系统级配置由 PR [#26118](https://github.com/ggml-org/llama.cpp/pull/26118) 加入，允许在多个工具与示例之间共享同一套选项。与上面的各节不同，它不限于服务器。
 
 这些文件如果存在就在启动时加载。后面的文件覆盖前面的：
-1. 系统级：`/etc/llama.cpp/config.ini`（Windows 上是 `%PROGRAMDATA%\llama.cpp\config.ini`）
-2. 用户级：`$XDG_CONFIG_HOME/llama.cpp/config.ini`，默认是 `~/.config/llama.cpp/config.ini`（Windows 上是 `%APPDATA%\llama.cpp\config.ini`）
+1. 系统级：`/etc/llama/config.ini`（Windows 上是 `%PROGRAMDATA%\llama\config.ini`）。旧的 `llama.cpp` 文件夹（`/etc/llama.cpp/config.ini` 或 `%PROGRAMDATA%\llama.cpp\config.ini`）仍会在它之前被读取。
+2. 用户级：`$XDG_CONFIG_HOME/llama/config.ini`，默认是 `~/.config/llama/config.ini`（Windows 上是 `%APPDATA%\llama\config.ini`）
+
+旧 `llama.cpp` 文件夹里的用户级 `config.ini` 会在工具第一次启动时被移到 `llama` 文件夹。
 
 配置文件先被应用，然后它的选项被 ENV 变量、CLI 参数与模型预设（路由模式下）覆盖。
 
