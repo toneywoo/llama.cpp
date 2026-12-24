@@ -1,4 +1,4 @@
-> 译自 [README.md](../README.md)｜基线 commit `77ea610b2`（2026-12-18 随上游 master 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [README.md](../README.md)｜基线 commit `aa23e88`（2026-12-24 随上游 master 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 # llama.cpp
 
@@ -98,8 +98,13 @@ llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF
 
 ## 致谢
 
-- [yhirose/cpp-httplib](https://github.com/yhirose/cpp-httplib) — 单头文件 HTTP 服务器，`llama-server` 使用 — MIT 许可
+- [yhirose/cpp-httplib](https://github.com/yhirose/cpp-httplib) — 单头文件 HTTP 服务器与客户端，`llama-server`、`llama-cli` 与模型下载使用 — MIT 许可
 - [google/wuffs](https://github.com/google/wuffs) — 单文件图像格式解码器，多模态子系统使用 — Apache 2.0 或 MIT 许可
 - [nlohmann/json](https://github.com/nlohmann/json) — 单头文件 JSON 库，各工具/示例使用 — MIT 许可
-- [mackron/miniaudio](https://github.com/mackron/miniaudio) — 单头文件音频格式解码器，多模态子系统使用 — 公有领域
-- [sheredom/subprocess.h](https://github.com/sheredom/subprocess.h) — 面向 C 与 C++ 的单头文件进程启动方案 — 公有领域
+- [mackron/miniaudio](https://github.com/mackron/miniaudio) — 单头文件音频格式解码器，多模态子系统使用 — 公有领域或 MIT-0
+- [sheredom/subprocess.h](https://github.com/sheredom/subprocess.h) — 面向 C 与 C++ 的单头文件进程启动方案，`llama-server`、`llama service` 与多模态子系统使用 — 公有领域
+- [Cyan4973/xxHash](https://github.com/Cyan4973/xxHash) — 快速非加密哈希算法，`llama-gguf-hash` 使用 — BSD 2-Clause 许可
+- [clibs/sha1](https://github.com/clibs/sha1) — C 语言 SHA-1 实现，`llama-gguf-hash` 使用 — 公有领域
+- [jb55/sha256.c](https://github.com/jb55/sha256.c) — SHA-256 实现，`llama-server`、多模态子系统与 `llama-gguf-hash` 使用 — 公有领域
+- [jb55/rotate-bits.h](https://github.com/jb55/rotate-bits.h) — 单头文件位旋转辅助函数，`sha256.c` 使用 — MIT 许可
+- [google/shaderc](https://github.com/google/shaderc) — 着色器编译库，Vulkan 后端使用 — Apache 2.0 许可

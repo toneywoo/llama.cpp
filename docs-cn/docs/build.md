@@ -1,4 +1,4 @@
-> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `77ea610b2`（2026-12-18 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `aa23e88`（2026-12-24 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 本地构建 llama.cpp
 
@@ -188,7 +188,7 @@ SYCL 是一个更高层的编程模型，用于在各种硬件加速器上提升
   - （这些系统没有受支持的 CUDA 包）
 - 对主机不是以下系统的用户是***必需的***：[受支持的 Nvidia CUDA 发行平台](https://developer.nvidia.com/cuda-downloads)。
   - （例如，你的主机操作系统可能是 [Fedora 42 Beta](https://fedoramagazine.org/announcing-fedora-linux-42-beta/)）
-- 对运行 [Fedora Workstation](https://fedoraproject.org/workstation/) 或 [Fedora KDE Plasma Desktop](https://fedoraproject.org/spins/kde)、又想保持主机系统干净的人是***方便的***。
+- 对运行 [Fedora Workstation](https://fedoraproject.org/workstation/) 或 [Fedora KDE Plasma Desktop](https://fedoraproject.org/kde/)、又想保持主机系统干净的人是***方便的***。
 - *可选地*，toolbox 包也适用于：[Arch Linux](https://archlinux.org/)、[Red Hat Enterprise Linux >= 8.5](https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux) 或 [Ubuntu](https://ubuntu.com/download)
 
 
@@ -428,8 +428,8 @@ MUSA_VISIBLE_DEVICES="-0" ./build/bin/llama-server --model /srv/models/llama.ggu
   用 `rocminfo | grep gfx | head -1 | awk '{print $2}'` 输出的最重要版本信息与处理器列表对照，找到你的 GPU 版本字符串，比如 `gfx1035` 映射到 `gfx1030`。
 
 
-环境变量 [`HIP_VISIBLE_DEVICES`](https://rocm.docs.amd.com/en/latest/understand/gpu_isolation.html#hip-visible-devices) 可用于指定用哪块（些）GPU。
-如果你的 GPU 没有官方支持，你可以把环境变量 [`HSA_OVERRIDE_GFX_VERSION`] 设为一个相近的 GPU，比如 RDNA2（gfx1030、gfx1031 或 gfx1035）上用 10.3.0，RDNA3 上用 11.0.0。注意 [`HSA_OVERRIDE_GFX_VERSION`] [在 Windows 上不受支持](https://github.com/ROCm/ROCm/issues/2654)。
+环境变量 [`HIP_VISIBLE_DEVICES`](https://rocm.docs.amd.com/en/latest/reference/system-optimization/gpu-isolation.html#hip-visible-devices) 可用于指定用哪块（些）GPU。
+如果你的 GPU 没有官方支持，你可以把环境变量 [`HSA_OVERRIDE_GFX_VERSION`] 设为一个相近的 GPU，比如 RDNA2（gfx1030、gfx1031 或 gfx1035）上用 10.3.0，RDNA3 上用 11.0.0。注意 [`HSA_OVERRIDE_GFX_VERSION`] [在 Windows 上不受支持](https://github.com/ROCm/legacy-rocm-build/issues/2654)。
 
 ### 统一内存
 
@@ -589,7 +589,7 @@ cmake --build build --config Release
 ```
 
 ## CANN
-这用你 Ascend NPU 的 AI 核心提供 NPU 加速。而 [CANN](https://www.hiascend.com/en/software/cann) 是一组分层的 API，帮你基于 Ascend NPU 快速构建 AI 应用与服务。
+这用你 Ascend NPU 的 AI 核心提供 NPU 加速。而 [CANN](https://www.hiascend.com/eng/cann) 是一组分层的 API，帮你基于 Ascend NPU 快速构建 AI 应用与服务。
 
 关于 Ascend NPU 的更多信息在 [Ascend Community](https://www.hiascend.com/en/)。
 

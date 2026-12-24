@@ -1,4 +1,4 @@
-> 译自 [docs/android.md](../../docs/android.md)｜基线 commit `65c49a2`｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/android.md](../../docs/android.md)｜基线 commit `aa23e88`（2026-12-24 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # Android
 
@@ -76,7 +76,7 @@ $ cmake \
 
   - 交叉编译必须 `GGML_NATIVE=OFF`，因为构建主机 CPU 不是 Android 目标 CPU
   - 虽然较新版本的 Android NDK 自带 OpenMP，但它仍必须由 CMake 作为依赖来安装，而这目前不受支持
-  - `llamafile` 似乎不支持 Android 设备（参见：https://github.com/Mozilla-Ocho/llamafile/issues/325）
+  - `llamafile` 似乎不支持 Android 设备（参见：https://github.com/mozilla-ai/llamafile/issues/325）
   - `LLAMA_OPENSSL=OFF` 避免依赖 OpenSSL，它不属于 Android NDK 稳定原生 API 集合
 
 上面的命令配置的是一个可移植的 Android `arm64-v8a` 构建。除非你有意为每个编译的源文件抬高基线指令集，否则不要添加全局 `-march` flag。
