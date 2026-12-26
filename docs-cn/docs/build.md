@@ -1,4 +1,4 @@
-> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `aa23e88`（2026-12-24 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `9835ebd`（2026-12-26 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 本地构建 llama.cpp
 
@@ -91,6 +91,11 @@ cmake --build build --config Release
         cmake --preset x64-windows-llvm-release
         cmake --build build-x64-windows-llvm-release
         ```
+- 在 [Haiku](https://www.haiku-os.org/)（x86_64）上构建：默认的 CMake 构建开箱即用。CPU 后端受支持，RPC 后端可以用 `-DGGML_RPC=ON` 启用：
+  ```bash
+  cmake -B build -DGGML_RPC=ON
+  cmake --build build --config Release -j $(nproc)
+  ```
 - 想要 HTTPS/TLS 功能，可以安装 OpenSSL 开发库。不装的话，项目照样构建并运行，只是没有 SSL 支持。
   - **Debian / Ubuntu：**`sudo apt-get install libssl-dev`
   - **Fedora / RHEL / Rocky / Alma：**`sudo dnf install openssl-devel`
