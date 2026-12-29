@@ -1,4 +1,4 @@
-> 译自 [docs/preset.md](../../docs/preset.md)｜基线 commit `de66854b3`（2026-12-22 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/preset.md](../../docs/preset.md)｜基线 commit `756c589`（2026-12-30 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # llama.cpp INI 预设
 
@@ -25,7 +25,7 @@ INI 预设特性由 [PR#17859](https://github.com/ggml-org/llama.cpp/pull/17859)
 ```ini
 [*]
 ctx-size             = 0
-mmap                 = 1
+load-mode            = mmap
 kv-unified           = 1
 parallel             = 4
 spec-default         = 1
@@ -65,7 +65,7 @@ llama-cli -hf username/my-preset --temp 0.1
 
 ```ini
 [*]
-mmap = 1
+load-mode   = mmap
 
 [gpt-oss-20b-hf]
 hf          = ggml-org/gpt-oss-20b-GGUF

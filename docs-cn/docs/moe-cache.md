@@ -1,4 +1,4 @@
-> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `de66854b3`（2026-12-22 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `756c589`（2026-12-30 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # MoE 缓存
 
@@ -9,8 +9,18 @@
 | 参数 | |
 |---|---|
 | `--moe-cache-mib N` | 缓存大小（MiB），像层一样在各 GPU 之间分摊（默认：0，禁用） |
+| `--moe-cache-host-mib N` | 缓存与模型文件之间的主机 RAM 层级（MiB），像缓存一样在各 GPU 之间分摊（默认：0，禁用） |
 | `--moe-cache-cpu-share F` | 缓存满后，未命中的部分改由 CPU 从主存专家计算、而不是上传的份额（默认：0） |
 | `--moe-cache-fit` | 自动挑出没给的参数，见[挑参数](#挑参数) |
+
+`--moe-cache-host-mib` 在缓存与模型文件之间加一个锁页主存里的 LRU 层级，供装不进 RAM 的模型使用。
+与 `--moe-cache-mib` 或 `--moe-cache-fit` 一起用。它按至多 512 MiB 的块分配，锁页失败时用可换页内存，
+并裁剪到实际分配得出来的块。缓存未命中而层级持有该专家时，直接从层级上传、不必读模型文件。两者都
+未命中时，从 mmap 的专家读进层级的一个槽、再从那里上传。这一层的 RAM 取自页缓存：当专家放不进
+层级剩下的 RAM 时改用直接 I/O（见下）。专家已在锁页内存里的层（`-lm none`、`-lm mlock`、`-lm dio`）
+或专家全部放得进缓存的层不用这一层。大批次（提示词处理）也用这一层：层级持有的专家从它上传，
+要从模型文件读的专家得到层级里一个未用的槽、否则得到缓存也持有的某个专家的槽。大批次不替换其他
+专家。CPU 份额读 mmap 的专家。
 
 在 CUDA 后端、且主存专家加载进锁页内存时（`-lm none`、`-lm mlock`、`-lm dio`），至多 8 个 token 的批次在图内查缓存、在设备上复制缺失的专家，不必每层回主存跑一趟。带 CPU 份额时，设备挑出留给 CPU 的 miss，并从图内把它们交给主存；CPU 计算这些，同时设备计算其他专家。这要求所有被缓存的层在一个设备上，且线程（`-t`、`-tb`）至少留出 2 个 CPU。当其他程序用满全部 CPU 时，这比在主存上查找慢得多。这对 mmap 的专家不生效——即使它们就地锁页也不行；`LLAMA_MOE_CACHE_IN_GRAPH=0` 把它关掉。
 
@@ -26,7 +36,7 @@
 |---|---|---|
 | Linux | `O_DIRECT` | 锁页，每 GPU 64 MiB |
 | Windows | 无缓冲重叠读取 | 锁页，每 GPU 64 MiB |
-| iOS | `F_NOCACHE` | CPU 缓冲（统一内存），每 GPU 64 MiB |
+| macOS 与 iOS | `F_NOCACHE` | CPU 缓冲（统一内存），每 GPU 64 MiB |
 
 8 个线程把专家读进一个槽位环，每个槽一旦读完就上传，于是读取与上传重叠。这对缓存未命中、以及为大批次（提示词处理）上传的专家都适用，且只适用于 mmap 的未锁页专家（就地锁页的专家直接从 RAM 上传）。
 
@@ -50,6 +60,7 @@ build/bin/llama-server -m model.gguf --moe-cache-fit
 | `--load-mode` | CUDA 后端、且主存权重再加 4 GiB 放得进可用 RAM 时选 `none`：主存专家进锁页内存，图内查找需要它。RAM 无法在锁页拷贝之外再把文件放进页缓存时选 `dio`。按需读的张量（`--lazy-mode`）不加载、不计入 |
 | `--moe-cache-cpu-share` | 不挑，除非你给否则保持 0：CPU 帮不帮得上 miss 取决于机器。生成期间缓存装得下主存专家不到一半时（连同它用到的计算缓冲），日志会点名下面的脚本来测它。核显上不测，主存专家放不进可用 RAM 时也不测 |
 | `--threads`、`--threads-batch` | 若高于 CPU 核数减 2、且给了 `--moe-cache-cpu-share` 并能在图内运行，就降到 CPU 核数减 2 |
+| `--moe-cache-host-mib` | Fit 只对有自有显存的 GPU（核显与 Apple Silicon 除外）、未锁页 mmap（含用 mmap 的 `-lm auto`）、且主存权重与缓冲剩下不足 4 GiB 空闲时挑主机层级。这一层拿到的是扣除其他主存权重、主存缓冲、4 GiB 保留、以及 `llama-server` 与 `llama-cli` 里提示词缓存上限（`--cache-ram`，默认 8 GiB）之后剩下的 RAM。给定的大小保留，且在核显或 Apple Silicon 上计入设备缓存预算。专家已锁页、或 RAM 对这一层不够时，日志会说明 |
 | `--moe-cache-mib` | 设备空闲内存减去模型、上下文、计算缓冲与 `--fit-target` 的余量。多设备时缓存像层一样分摊大小：给了 `--tensor-split` 就按它分，否则按各设备空闲内存分；大小取在每个设备上都能留下余量的最大值 |
 
 CPU 份额在加载模型时不测量：RAM 相对设备链路快时最佳值更高，慢时更低，有些机器上是 0。下面的脚本测它（查找在主存上）。
@@ -74,5 +85,5 @@ python3 scripts/moe-cache-tune.py -- build/bin/llama-server -m model.gguf -cmoe 
 |---|---|---|
 | `LLAMA_MOE_CACHE_WARMUP` | 开 | `0`：上下文创建时不用整层从头到尾填缓存 |
 | `LLAMA_MOE_CACHE_IN_GRAPH` | 开，在其适用处（见上） | `0`：对全部 ubatch 都在宿主上查缓存 |
-| `LLAMA_MOE_CACHE_DIRECT_IO` | 按模型大小，见[比 RAM 还大的模型](#比-ram-还大的模型) | `0`：总是经 mmap 读取；`1`：对未锁页专家总是用直接 I/O |
+| `LLAMA_MOE_CACHE_DIRECT_IO` | 按模型大小与主机层级剩下的 RAM，见[比 RAM 还大的模型](#比-ram-还大的模型) | `0`：总是经 mmap 读取；`1`：对未锁页专家总是用直接 I/O |
 | `LLAMA_MOE_CACHE_TRACE` | 未设置 | `<file>`：写出 `scripts/moe-cache-tune.py` 重放的路由跟踪；关掉图内查找 |
