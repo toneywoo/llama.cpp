@@ -1,4 +1,4 @@
-> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `9835ebd`（2026-12-26 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/build.md](../../docs/build.md)｜基线 commit `533fce6`（2026-12-30 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 本地构建 llama.cpp
 
@@ -446,7 +446,7 @@ MUSA_VISIBLE_DEVICES="-0" ./build/bin/llama-server --model /srv/models/llama.ggu
 
 这个后端静态链接 HRX 运行时与 Loom 编译器。运行时不需要 `libhrx.so`、`libloomc.so`，也不需要已安装的 HRX SDK。
 
-构建需要 CMake 3.26 或更新、Python 3 与 C++20 编译器。CMake 用 `FetchContent` 下载 [HRX v0.2.0](https://github.com/ROCm/hrx-system/releases/tag/v0.2.0)，并校验压缩包的 SHA-256 校验和。
+构建需要 Python 3 与 C++20 编译器。Windows 主机需要 CMake 4.2 或更新，其他主机需要 CMake 3.26 或更新。CMake 用 `FetchContent` 下载 [HRX v0.2.0](https://github.com/ROCm/hrx-system/releases/tag/v0.2.0)，并校验压缩包的 SHA-256 校验和。
 
 ```bash
 cmake -B build -DGGML_HRX=ON
