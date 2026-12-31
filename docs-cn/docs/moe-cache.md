@@ -1,4 +1,4 @@
-> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `756c589`（2026-12-30 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/moe-cache.md](../../docs/moe-cache.md)｜基线 commit `12994e6f6`（2026-12-31 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # MoE 缓存
 
@@ -57,11 +57,11 @@ build/bin/llama-server -m model.gguf --moe-cache-fit
 |---|---|
 | 主存里的专家 | 模型连同 `--fit-target` 的余量能放进设备空闲内存时：不放主存（none）、也不建缓存；否则全部放主存（同 `-cmoe`） |
 | `--ubatch-size`、`--batch-size` | 提示词每个 ubatch 上传一次它用到的专家，所以 ubatch 越大越快，但它的计算缓冲会占掉本该给缓存的内存。在缓存把专家放进计算缓冲、且只跑小 ubatch 的设备上（CUDA 与 HIP，至多 31 条序列），这部分内存生成期间不会丢：取 8192、4096、2048、1024 中、其更大的计算缓冲至多占掉留给缓存的内存一半的那个最大值，并把 `--batch-size` 抬到它。给定的 `--batch-size` 保留，并限制 ubatch。其他设备上：计算缓冲至多占四分之一时用 `--batch-size`（至多 2048）；否则按同一判据定 1024。给定 `--moe-cache-mib` 时：取这些值中、在每个设备上连同该缓存都仍能留下 `--fit-target` 余量的最大值。draft 或 MTP 上下文的 ubatch 不会随它增长，除非给了 `--spec-draft-n-ubatch`：那个上下文没有 MoE 缓存，不按 ubatch 上传专家，它更大的计算缓冲会占掉主上下文缓存的内存 |
-| `--load-mode` | CUDA 后端、且主存权重再加 4 GiB 放得进可用 RAM 时选 `none`：主存专家进锁页内存，图内查找需要它。RAM 无法在锁页拷贝之外再把文件放进页缓存时选 `dio`。按需读的张量（`--lazy-mode`）不加载、不计入 |
+| `--load-mode` | CUDA 后端、且主存权重再加 4 GiB 放得进可用 RAM 时选 `none`：主存专家进锁页内存，图内查找需要它。RAM 无法在锁页拷贝之外再把文件放进页缓存时选 `dio`。按需读的张量（`--lazy-mode`）不加载、不计入。集成 GPU 上专家与缓存共享 RAM：主存权重再加 4 GiB 放不进可用 RAM、或加载它们后剩不下 512 MiB、或剩给缓存的不足给定的 `--moe-cache-mib` 时选 `mmap` |
 | `--moe-cache-cpu-share` | 不挑，除非你给否则保持 0：CPU 帮不帮得上 miss 取决于机器。生成期间缓存装得下主存专家不到一半时（连同它用到的计算缓冲），日志会点名下面的脚本来测它。核显上不测，主存专家放不进可用 RAM 时也不测 |
 | `--threads`、`--threads-batch` | 若高于 CPU 核数减 2、且给了 `--moe-cache-cpu-share` 并能在图内运行，就降到 CPU 核数减 2 |
 | `--moe-cache-host-mib` | Fit 只对有自有显存的 GPU（核显与 Apple Silicon 除外）、未锁页 mmap（含用 mmap 的 `-lm auto`）、且主存权重与缓冲剩下不足 4 GiB 空闲时挑主机层级。这一层拿到的是扣除其他主存权重、主存缓冲、4 GiB 保留、以及 `llama-server` 与 `llama-cli` 里提示词缓存上限（`--cache-ram`，默认 8 GiB）之后剩下的 RAM。给定的大小保留，且在核显或 Apple Silicon 上计入设备缓存预算。专家已锁页、或 RAM 对这一层不够时，日志会说明 |
-| `--moe-cache-mib` | 设备空闲内存减去模型、上下文、计算缓冲与 `--fit-target` 的余量。多设备时缓存像层一样分摊大小：给了 `--tensor-split` 就按它分，否则按各设备空闲内存分；大小取在每个设备上都能留下余量的最大值 |
+| `--moe-cache-mib` | 设备空闲内存减去模型、上下文、计算缓冲与 `--fit-target` 的余量。集成 GPU 上还减去主存权重与缓冲，但不减留在未锁定映射（`mmap`）里的专家——页缓存可能把它们丢掉；CUDA 后端按其中 4 GiB 计入，好让一些 RAM 留空。多设备时缓存像层一样分摊大小：给了 `--tensor-split` 就按它分，否则按各设备空闲内存分；大小取在每个设备上都能留下余量的最大值 |
 
 CPU 份额在加载模型时不测量：RAM 相对设备链路快时最佳值更高，慢时更低，有些机器上是 0。下面的脚本测它（查找在主存上）。
 

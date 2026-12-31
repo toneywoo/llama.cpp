@@ -1,4 +1,4 @@
-> 译自 [docs/speculative.md](../../docs/speculative.md)｜基线 commit `65c49a2`｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/speculative.md](../../docs/speculative.md)｜基线 commit `12994e6f6`（2026-12-31 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 投机解码
 
@@ -47,6 +47,27 @@ llama-server -m Qwen3-4B.gguf -md Qwen3-4B-eagle3.gguf --spec-type draft-eagle3
 - [nvidia/gpt-oss-120b-Eagle3-long-context](https://huggingface.co/nvidia/gpt-oss-120b-Eagle3-long-context)
 
 完整且最新的受支持模型列表见 #18039。
+
+### HY4 Flash DFly2（`draft-dfly`）
+
+把 [HY4 Flash 目标模型](https://huggingface.co/Serveurperso/Hy4-flash-GGUF)与 [AngelSlim DFly2 边车](https://huggingface.co/AngelSlim/Hy4-flash-GGUF/blob/c50d4dd30be42f2b91138e5731de0e2f32ad56b2/hy4-flash_dfly_Q8_0.gguf)（schema 1、`hy_v4_next_dfly`）配成一对。HY4.1 Flash 用 DFly2.1 草稿（schema 2）：它校正 logits 而非隐藏状态，并在锚点位置给出第一个提议。每个模型需要它自己的草稿。
+
+草稿存放在目标模型的检查点里。用它导出：
+
+```bash
+python3 convert_hf_to_gguf.py --remote tencent/Hy4.1-flash --dfly --outtype q8_0
+```
+
+草稿读取目标的归一化隐藏状态、token 嵌入、输出头与选中的 MLA 缓存行。每条活动序列得到一个锚点与可配置数量的因果掩码槽。起草器把这些块批在一起、各用各的注意力掩码。目标模型验证提议，并按序列丢弃被拒绝的后缀。
+
+```bash
+llama-server -m models/Hy4-flash/Hy4-flash-220B-A12B-v1.0-Q3_K_L.gguf \
+    -md models/Hy4-flash/hy4-flash_dfly_Q8_0.gguf \
+    --spec-type draft-dfly --spec-draft-n-max 7 -np 4 -c 16384 -b 512 -ub 512 \
+    -ngl 99 -ot per_layer_token_embd=CPU -fa on --jinja
+```
+
+例子把大的 Engram 表放在 CPU 上。按你的硬件调整放置。服务器从 `-md` 检测本地边车。HY4 Flash 在所有槽之间共享上下文预算。默认是五个提议。设 `--spec-draft-n-max` 改图宽度。一个位置留给锚点，所以八位置的 AngelSlim GGUF 至多支持七个提议。更大的请求被夹到边车的上限。用文本提示词与未量化的目标 KV 缓存。草稿用贪心提议。概率性起草、以及把本模式与其他 speculator 组合，都不支持。批量的目标模型评估可能改变接近边界的贪心决定。
 
 ### DFlash（`draft-dflash`）
 
