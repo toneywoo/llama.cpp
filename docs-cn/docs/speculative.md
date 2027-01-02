@@ -1,4 +1,4 @@
-> 译自 [docs/speculative.md](../../docs/speculative.md)｜基线 commit `12994e6f6`（2026-12-31 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
+> 译自 [docs/speculative.md](../../docs/speculative.md)｜基线 commit `c27251e0b`（2027-01-02 随上游 master 重译）｜2026-12-13 译｜[索引与约定](../INDEX.md)
 
 # 投机解码
 
@@ -67,7 +67,7 @@ llama-server -m models/Hy4-flash/Hy4-flash-220B-A12B-v1.0-Q3_K_L.gguf \
     -ngl 99 -ot per_layer_token_embd=CPU -fa on --jinja
 ```
 
-例子把大的 Engram 表放在 CPU 上。按你的硬件调整放置。服务器从 `-md` 检测本地边车。HY4 Flash 在所有槽之间共享上下文预算。默认是五个提议。设 `--spec-draft-n-max` 改图宽度。一个位置留给锚点，所以八位置的 AngelSlim GGUF 至多支持七个提议。更大的请求被夹到边车的上限。用文本提示词与未量化的目标 KV 缓存。草稿用贪心提议。概率性起草、以及把本模式与其他 speculator 组合，都不支持。批量的目标模型评估可能改变接近边界的贪心决定。
+例子把大的 Engram 表放在 CPU 上。按你的硬件调整放置。服务器从 `-md` 检测本地边车。HY4 Flash 在所有槽之间共享上下文预算。默认是五个提议。设 `--spec-draft-n-max` 改图宽度。一个位置留给锚点，所以八位置的 AngelSlim GGUF 至多支持七个提议。更大的请求被夹到边车的上限。草稿用贪心提议。概率性起草、以及把本模式与其他 speculator 组合，都不支持。批量的目标模型评估可能改变接近边界的贪心决定。
 
 ### DFlash（`draft-dflash`）
 
