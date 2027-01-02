@@ -80,6 +80,29 @@ struct test_soft_max : public test_case {
     }
 };
 
+// each row keeps only the first column of one block, so the result is wrong if the max of that block is lost
+struct test_soft_max_sparse_mask : public test_soft_max {
+    const int64_t block_size;
+
+    std::string vars() override {
+        return test_soft_max::vars() + "," + VAR_TO_STR(block_size);
+    }
+
+    test_soft_max_sparse_mask(int64_t n_blocks, int64_t block_size, bool sinks)
+        : test_soft_max(GGML_TYPE_F32, {n_blocks*block_size, n_blocks, 1, 1}, true, sinks), block_size(block_size) {}
+
+    void initialize_tensors(ggml_context * ctx) override {
+        test_soft_max::initialize_tensors(ctx);
+
+        ggml_tensor * mask = ggml_get_tensor(ctx, "mask");
+        std::vector<float> data(ggml_nelements(mask), -INFINITY);
+        for (int64_t row = 0; row < ne[1]; row++) {
+            data[row*(ne[0] + block_size)] = 0.0f;
+        }
+        ggml_backend_tensor_set(mask, data.data(), 0, ggml_nbytes(mask));
+    }
+};
+
 // GGML_OP_SOFT_MAX_BACK
 struct test_soft_max_back : public test_case {
     const ggml_type type;
@@ -1410,6 +1433,8 @@ void add_eval_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cas
     test_cases.emplace_back(new test_soft_max(GGML_TYPE_F32, {4,      1, 1, 1}, false,  false, GGML_TYPE_F32, {1, 1}, 1.0f, 0.0f));
     test_cases.emplace_back(new test_soft_max(GGML_TYPE_F32, {4,   1023, 1, 1}, false,  false, GGML_TYPE_F32, {1, 1}, 1.0f, 0.0f));
     test_cases.emplace_back(new test_soft_max(GGML_TYPE_F32, {643251, 3, 1, 1}, false,  false, GGML_TYPE_F32, {1, 1}, 1.0f, 0.0f));
+    test_cases.emplace_back(new test_soft_max_sparse_mask(40, 512, false));
+    test_cases.emplace_back(new test_soft_max_sparse_mask(40, 512, true));
     test_cases.emplace_back(new test_soft_max(GGML_TYPE_F32, {16, 65537, 1, 1}));
 
 
@@ -1576,6 +1601,20 @@ void add_eval_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cas
                                                                 GGML_TYPE_Q8_0, GGML_TYPE_Q8_0));
             }
         }
+    }
+
+    // decode at head size 128 with 2 query heads per KV head (Qwen3-1.7B)
+    for (ggml_type type_KV : { GGML_TYPE_F16, GGML_TYPE_Q8_0, GGML_TYPE_Q4_0, }) {
+        for (int kv : { 33, 257, 4097, }) {
+            for (bool sinks : { false, true, }) {
+                test_cases.emplace_back(new test_flash_attn_ext(128, 128, 8, {2, 1}, kv, 1, true, sinks, 0, 0, GGML_PREC_F32,
+                                                                type_KV, type_KV));
+            }
+        }
+        test_cases.emplace_back(new test_flash_attn_ext(128, 128, 8, {2, 3}, 257, 1, true, false, 8.0f, 0, GGML_PREC_F32,
+                                                        type_KV, type_KV));
+        test_cases.emplace_back(new test_flash_attn_ext(128, 128, 8, {2, 1}, 257, 1, true, false, 0, 10.0f, GGML_PREC_F32,
+                                                        type_KV, type_KV, {0, 1, 2, 3}, true, false, 0, 0, /*mask_heads=*/16));
     }
 
     // prefill-shaped cases with long KV (nb >= 32, kv >= 1024): covers the
@@ -1845,6 +1884,11 @@ void add_eval_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cas
         for (int64_t nb : {2, 7, 8}) {
             test_cases.emplace_back(new test_flash_attn_ext_kv_rows(256, 2, 12, 32768, nb*2304, nb, 4, type_KV));
         }
+    }
+    // QSA prefill groups whose union fills only part of the list, and an empty list
+    for (int64_t nb : {2, 8}) {
+        test_cases.emplace_back(new test_flash_attn_ext_kv_rows(256, 2, 12, 4096, nb*2304, nb, 4, GGML_TYPE_Q8_0));
+        test_cases.emplace_back(new test_flash_attn_ext_kv_rows(256, 2, 12, 4096, nb*2304, nb, 4, GGML_TYPE_Q8_0, true));
     }
     // many lists over a short quantized cache (f16 copy of the whole cache)
     for (ggml_type type_KV : {GGML_TYPE_Q8_0, GGML_TYPE_Q4_0}) {
@@ -2301,6 +2345,11 @@ void add_perf_cases_attention(std::vector<std::unique_ptr<test_case>> & test_cas
     for (int64_t kv : {8192, 32768}) {
         test_cases.emplace_back(new test_flash_attn_ext(256, 256, 2, {8, 1}, kv, 512, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q4_0, {0, 2, 1, 3}, false));
         test_cases.emplace_back(new test_flash_attn_ext(256, 256, 2, {8, 1}, kv, 512, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q5_1, GGML_TYPE_IQ4_NL, {0, 2, 1, 3}, false));
+    }
+
+    // Qwen QSA prefill: a 1024-token ubatch in groups of 8 tokens, each group list mostly padding
+    for (ggml_type type_KV : {GGML_TYPE_F16, GGML_TYPE_Q8_0}) {
+        test_cases.emplace_back(new test_flash_attn_ext_kv_rows(256, 2, 12, 4096, 8*2304, 8, 128, type_KV));
     }
 
     test_cases.emplace_back(new test_flash_attn_ext(64, 64, 8, {8, 1}, 7680, 1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16));
